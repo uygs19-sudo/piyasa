@@ -69,7 +69,8 @@ async function load() {
     if (!r.ok) throw new Error(r.status);
     render(await r.json());
   } catch (e) {
-    document.getElementById("list").insertAdjacentHTML("afterbegin", `<div class="err">Veri alınamadı (${e.message}). Tekrar denenecek.</div>`);
+    document.querySelectorAll(".err").forEach(el => el.remove());
+    document.getElementById("list").insertAdjacentHTML("afterbegin", `<div class="err">Veri alınamadı. Tekrar denenecek.</div>`);
   }
 }
 document.getElementById("time").onclick = load;

@@ -1,7 +1,7 @@
 // iPhone ana ekran widget'ı — Scriptable uygulaması için
-// 1) Aşağıdaki SITE adresini kendi Netlify adresinle değiştir.
+// 1) SITE adresi hazır, değiştirmene gerek yok.
 // 2) Widget'ı "Büyük" boyutta eklersen tüm kalemler sığar.
-const SITE = "https://SENIN-SITEN.netlify.app";
+const SITE = "https://mangalbasi-piyasa.netlify.app";
 
 const BONDS = ["sofr", "tr2y", "us2y", "us5y", "us10y"];
 const nf = (v, d) =>
