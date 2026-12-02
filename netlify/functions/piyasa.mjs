@@ -28,26 +28,31 @@ async function tradingview(tickers) {
     symbols: { tickers, query: { types: [] } },
     columns: ["close", "change_abs", "change"],
   });
-  for (const ep of ["global", "bond", "bonds", "america", "turkey"]) {
-    try {
-      const r = await withTimeout(
-        fetch(`https://scanner.tradingview.com/${ep}/scan`, {
-          method: "POST",
-          headers: { ...UA, "Content-Type": "application/json" },
-          body,
-        })
-      );
-      if (!r.ok) continue;
-      const j = await r.json();
-      const out = {};
-      for (const row of j?.data || []) {
-        const [close, chgAbs] = row.d || [];
-        if (close != null) out[row.s] = { price: close, prev: chgAbs != null ? close - chgAbs : null };
-      }
-      if (Object.keys(out).length) return out;
-    } catch (_) {}
-  }
-  return {};
+  // Her piyasa (döviz, emtia, BIST, tahvil) farklı uç noktada olabilir:
+  // hepsini paralel sorup sonuçları birleştiriyoruz.
+  const eps = ["global", "forex", "cfd", "turkey", "bond", "bonds", "america", "futures"];
+  const out = {};
+  await Promise.all(
+    eps.map(async (ep) => {
+      try {
+        const r = await withTimeout(
+          fetch(`https://scanner.tradingview.com/${ep}/scan`, {
+            method: "POST",
+            headers: { ...UA, "Content-Type": "application/json" },
+            body,
+          })
+        );
+        if (!r.ok) return;
+        const j = await r.json();
+        for (const row of j?.data || []) {
+          const [close, chgAbs] = row.d || [];
+          if (close != null && !out[row.s])
+            out[row.s] = { price: close, prev: chgAbs != null ? close - chgAbs : null };
+        }
+      } catch (_) {}
+    })
+  );
+  return out;
 }
 
 // NY Fed: SOFR
@@ -71,6 +76,17 @@ const settle = async (p) => {
 
 const ONS_GRAM = 31.1034768;
 
+// TradingView sembolleri (ilk bulunan kullanılır)
+const TV = {
+  eurusd: ["FX:EURUSD", "FX_IDC:EURUSD"],
+  ons: ["OANDA:XAUUSD", "TVC:GOLD"],
+  brent: ["TVC:UKOIL", "FX:UKOIL"],
+  usdtry: ["FX_IDC:USDTRY", "FX:USDTRY"],
+  eurtry: ["FX_IDC:EURTRY", "FX:EURTRY"],
+  bist100: ["BIST:XU100"],
+  bist30: ["BIST:XU030"],
+};
+
 export default async () => {
   const yahooSyms = {
     eurusd: "EURUSD=X",
@@ -88,11 +104,17 @@ export default async () => {
 
   const [yres, tv, s] = await Promise.all([
     Promise.all(ykeys.map((k) => settle(yahoo(yahooSyms[k])))),
-    settle(tradingview(["TVC:TR02Y", "TVC:US02Y", "TVC:US05Y", "TVC:US10Y"])),
+    settle(tradingview(Object.values(TV).flat().concat(["TVC:TR02Y", "TVC:US02Y", "TVC:US05Y", "TVC:US10Y"]))),
     settle(sofr()),
   ]);
-  const y = Object.fromEntries(ykeys.map((k, i) => [k, yres[i]]));
   const t = tv || {};
+  // Önce TradingView (Yahoo sunucu isteklerini sık sık engelliyor), yoksa Yahoo
+  const y = Object.fromEntries(
+    ykeys.map((k, i) => {
+      const hit = (TV[k] || []).map((s) => t[s]).find(Boolean);
+      return [k, hit || yres[i]];
+    })
+  );
 
   // Gram altın (TL) = ons ($) × USD/TRY ÷ 31,1035
   let gram = null;

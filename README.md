@@ -7,6 +7,6 @@ TR 2Y tahvil ve ABD 2Y / 5Y / 10Y faizleri tek ekranda.
 - `netlify/functions/piyasa.mjs` → verileri toplayan fonksiyon (`/api/piyasa`)
 - `iphone-widget-scriptable.js` → iPhone ana ekran widget'ı (Scriptable uygulaması)
 
-Kaynaklar: Yahoo Finance (kur, altın, Brent, BIST), TradingView (tahvil faizleri),
+Kaynaklar: TradingView (kur, altın, Brent, BIST, tahvil faizleri; Yahoo yedek),
 NY Fed (SOFR). Gram altın = ons × USD/TRY ÷ 31,1035.
-Ons altın, vadeli kontrattan (GC=F) alınır; spot fiyattan birkaç dolar farklı olabilir.
+Ons altın spot fiyattır (XAUUSD).
