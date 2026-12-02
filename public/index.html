@@ -23,7 +23,9 @@
   .row { display:grid; grid-template-columns:1fr auto 74px; align-items:center; gap:10px;
     padding:9px 0; border-top:1px solid var(--line); }
   .row:first-of-type { border-top:none; }
-  .sec { font-size:11px; color:var(--mut); letter-spacing:.08em; padding:14px 0 2px; border-top:1px solid var(--line); }
+  .sec { font-size:11px; color:var(--mut); letter-spacing:.08em; font-weight:600; padding:16px 0 4px; border-top:1px solid var(--line); }
+  .sec:first-child { border-top:none; padding-top:4px; }
+  .sec + .row { border-top:none; }
   .lbl { color:#cfd5dd; }
   .val { font-variant-numeric:tabular-nums; font-family:ui-monospace, "SF Mono", Menlo, monospace; font-weight:600; text-align:right; }
   .chg { font-variant-numeric:tabular-nums; font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:12px; text-align:right; }
@@ -40,13 +42,19 @@
 </main>
 <script>
 const nf = (v, d) => v == null ? "—" : v.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const BONDS = new Set(["sofr", "tr2y", "us2y", "us5y", "us10y"]);
+const GROUPS = [
+  ["DÖVİZ", ["usdtry", "eurtry", "eurusd"]],
+  ["EMTİA", ["gram", "ons", "brent"]],
+  ["BORSA İSTANBUL", ["bist100", "bist30"]],
+  ["FAİZLER", ["tr2y", "sofr", "us2y", "us5y", "us10y"]],
+];
 
 function render(data) {
   const list = document.getElementById("list");
-  let html = "", bondHeader = false;
-  for (const it of data.items) {
-    if (BONDS.has(it.key) && !bondHeader) { html += `<div class="sec">FAİZLER</div>`; bondHeader = true; }
+  const byKey = Object.fromEntries(data.items.map(it => [it.key, it]));
+  const used = new Set();
+  let html = "";
+  const row = (it) => {
     const val = it.value == null ? "—" : (it.prefix || "") + nf(it.value, it.dec) + (it.suffix || "");
     let chg = "", cls = "flat";
     if (it.change != null) {
@@ -56,8 +64,16 @@ function render(data) {
         ? `${arrow}${nf(Math.abs(it.change), 0)}bp`
         : `${arrow}${nf(Math.abs(it.change), 2)}%`;
     }
-    html += `<div class="row"><span class="lbl">${it.label}</span><span class="val">${val}</span><span class="chg ${cls}">${chg}</span></div>`;
+    return `<div class="row"><span class="lbl">${it.label}</span><span class="val">${val}</span><span class="chg ${cls}">${chg}</span></div>`;
+  };
+  for (const [title, keys] of GROUPS) {
+    const its = keys.map(k => byKey[k]).filter(Boolean);
+    if (!its.length) continue;
+    html += `<div class="sec">${title}</div>`;
+    for (const it of its) { html += row(it); used.add(it.key); }
   }
+  const rest = data.items.filter(it => !used.has(it.key));
+  if (rest.length) html += `<div class="sec">DİĞER</div>` + rest.map(row).join("");
   list.innerHTML = html;
   const t = new Date(data.updated);
   document.getElementById("time").textContent = t.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + " ↻";
