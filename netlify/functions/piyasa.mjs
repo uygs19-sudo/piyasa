@@ -55,6 +55,35 @@ async function tradingview(tickers) {
   return out;
 }
 
+// TR 2Y gösterge tahvil (bileşik faiz): doviz.com, yedek BloombergHT
+const trNum = (x) => parseFloat(x.replace(/\./g, "").replace(",", "."));
+function afterKey(html, key) {
+  const re = new RegExp(`${key}["'][\\s\\S]{0,300}?>\\s*(\\d{1,3},\\d{2,3})\\s*<`, "g");
+  const m = re.exec(html);
+  return m ? trNum(m[1]) : null;
+}
+async function page(url) {
+  const r = await withTimeout(
+    fetch(url, { headers: { ...UA, Accept: "text/html", "Accept-Language": "tr-TR,tr;q=0.9" } })
+  );
+  if (!r.ok) throw new Error(`${url} ${r.status}`);
+  return r.text();
+}
+const sane = (v) => v != null && v > 5 && v < 150;
+async function tr2y() {
+  try {
+    const h = await page("https://www.doviz.com/tahvil/tr-2-yillik-tahvil");
+    const price = afterKey(h, "TAHVIL");
+    const pm = /Önceki Kapanış[\s\S]{0,300}?(\d{1,3},\d{2,3})/.exec(h);
+    const prev = pm ? trNum(pm[1]) : null;
+    if (sane(price)) return { price, prev: sane(prev) ? prev : null, src: "doviz" };
+  } catch (_) {}
+  const h = await page("https://www.bloomberght.com/tahvil/faiz");
+  const price = afterKey(h, "TAHVIL");
+  if (sane(price)) return { price, prev: null, src: "bloomberght" };
+  throw new Error("tr2y bulunamadı");
+}
+
 // NY Fed: SOFR
 async function sofr() {
   const r = await withTimeout(
@@ -102,10 +131,11 @@ export default async () => {
   };
   const ykeys = Object.keys(yahooSyms);
 
-  const [yres, tv, s] = await Promise.all([
+  const [yres, tv, s, trb] = await Promise.all([
     Promise.all(ykeys.map((k) => settle(yahoo(yahooSyms[k])))),
     settle(tradingview(Object.values(TV).flat().concat(["TVC:TR02Y", "TVC:US02Y", "TVC:US05Y", "TVC:US10Y"]))),
     settle(sofr()),
+    settle(tr2y()),
   ]);
   const t = tv || {};
   // Önce TradingView (Yahoo sunucu isteklerini sık sık engelliyor), yoksa Yahoo
@@ -138,7 +168,7 @@ export default async () => {
     { key: "bist100", label: "BIST 100", d: y.bist100, dec: 2, type: "pct" },
     { key: "bist30", label: "BIST 30", d: y.bist30, dec: 2, type: "pct" },
     { key: "sofr", label: "SOFR", d: s, dec: 2, type: "bp", prefix: "%" },
-    { key: "tr2y", label: "TR 2Y Tahvil", d: t["TVC:TR02Y"], dec: 2, type: "bp", prefix: "%" },
+    { key: "tr2y", label: "TR 2Y Tahvil", d: trb || t["TVC:TR02Y"], dec: 2, type: "bp", prefix: "%" },
     { key: "us2y", label: "ABD 2Y", d: t["TVC:US02Y"] || y.us2y_y, dec: 3, type: "bp", prefix: "%" },
     { key: "us5y", label: "ABD 5Y", d: t["TVC:US05Y"] || y.us5y_y, dec: 3, type: "bp", prefix: "%" },
     { key: "us10y", label: "ABD 10Y", d: t["TVC:US10Y"] || y.us10y_y, dec: 3, type: "bp", prefix: "%" },
