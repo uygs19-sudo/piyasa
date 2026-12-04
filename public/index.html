@@ -140,10 +140,11 @@ const GROUPS = [
   ["DÖVİZ", "Döviz", ["usdtry", "eurtry", "eurusd"]],
   ["EMTİA", "Emtia", ["gram", "ons", "brent"]],
   ["BORSA İSTANBUL", "Borsa İstanbul", ["bist100", "bist30"]],
+  ["KRİPTO", "Kripto", ["btc", "eth", "xrp"]],
   ["FAİZLER", "Faizler", ["tr2y", "sofr", "us2y", "us5y", "us10y"]],
 ];
 const TERM = { usdtry: "USDTRY", eurtry: "EURTRY", eurusd: "EURUSD", gram: "GRAM ALTIN", ons: "ONS ALTIN", brent: "BRENT",
-  bist100: "BIST 100", bist30: "BIST 30", tr2y: "TR 2Y", sofr: "SOFR", us2y: "ABD 2Y", us5y: "ABD 5Y", us10y: "ABD 10Y" };
+  bist100: "BIST 100", bist30: "BIST 30", btc: "BTCUSD", eth: "ETHUSD", xrp: "XRPUSD", tr2y: "TR 2Y", sofr: "SOFR", us2y: "ABD 2Y", us5y: "ABD 5Y", us10y: "ABD 10Y" };
 
 let theme = "mevcut", last = null, failed = false;
 try { const s = localStorage.getItem("piyasa-tema"); if (THEMES.some(t => t.id === s)) theme = s; } catch (_) {}
@@ -213,7 +214,7 @@ const LAYOUT = {
         h += `<div class="row"><span class="no">${n})</span><span class="lbl">${esc(TERM[i.key] || i.label.toUpperCase())}</span><span class="val num">${f.value}</span><span class="chg num ${f.cls}">${f.chg}</span></div>`; }
     }
     return `<div class="top"><h1>PİYASALAR &lt;GO&gt;</h1>${tools(d)}</div>` +
-      `<div class="fk"><span>1) DÖVİZ</span><span>2) EMTİA</span><span>3) BIST</span><span>4) FAİZ</span></div>` +
+      `<div class="fk"><span>1) DÖVİZ</span><span>2) EMTİA</span><span>3) BIST</span><span>4) KRİPTO</span><span>5) FAİZ</span></div>` +
       `<div class="colh"><span></span><span>KALEM</span><span style="text-align:right">SON</span><span style="text-align:right">DEĞ</span></div>` +
       `${errBox()}${h}<div class="foot"><span>KAYNAK: TRADINGVIEW · DOVIZ.COM · NY FED</span><span>CANLI ●</span></div>`;
   },
