@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=IBM+Plex+Mono:wght@400;500;700&family=Newsreader:opsz,wght@6..72,600&family=Space+Grotesk:wght@500;600;700&family=VT323&family=Share+Tech+Mono&family=Oswald:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600&family=IBM+Plex+Mono:wght@400;500;700&family=Newsreader:opsz,wght@6..72,600&family=Space+Grotesk:wght@500;600;700&family=VT323&family=Share+Tech+Mono&family=Oswald:wght@600;700&display=swap">
 <style>
   * { box-sizing:border-box; }
   html,body { margin:0; }
@@ -155,6 +155,30 @@
     font-family:"JetBrains Mono",monospace; font-size:17px; font-weight:600; color:#000; }
   @keyframes kay { from { transform:translateX(0); } to { transform:translateX(-50%); } }
 
+  /* ---------- Zen modu ---------- */
+  #zen { display:none; position:fixed; inset:0; z-index:20; font-family:Inter,sans-serif; color:#eef1f6; flex-direction:column; align-items:center;
+    padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 20px); transition:background 1s; overflow:hidden; }
+  body.zen #zen { display:flex; }
+  #zen .zh { width:100%; max-width:440px; display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#9aa6b8; letter-spacing:.12em; }
+  #zen .zx { height:36px; padding:0 14px; border-radius:18px; border:1px solid rgba(255,255,255,.18); background:transparent; color:#cfd6e2; font-size:13px; letter-spacing:0; }
+  #zen .orb { position:relative; width:min(78vw, 320px); aspect-ratio:1; margin-top:auto; display:flex; align-items:center; justify-content:center; }
+  #zen .orb i { position:absolute; border-radius:50%; animation:nefes 8s ease-in-out infinite; }
+  #zen .orb i:first-child { inset:0; } #zen .orb i:nth-child(2) { inset:12%; opacity:.35; animation-delay:-.6s; }
+  #zen .zc { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  #zen .zn { font-size:16px; font-weight:500; color:#cfd6e2; }
+  #zen .zv { font-size:clamp(38px, 13vw, 58px); font-weight:300; letter-spacing:-.02em; color:#fff; white-space:nowrap; }
+  #zen .breath { position:relative; height:24px; width:100%; text-align:center; font-size:17px; font-weight:300; color:#cfd6e2; margin-top:36px; }
+  #zen .breath span { position:absolute; left:0; right:0; }
+  #zen .breath span:first-child { animation:yazi 8s ease-in-out infinite; } #zen .breath span:last-child { animation:yazi2 8s ease-in-out infinite; }
+  #zen .zq { margin:20px 0 0; font-size:14px; line-height:1.5; color:#9aa6b8; text-align:center; font-weight:300; max-width:320px; }
+  #zen .zo { margin-top:auto; width:100%; max-width:440px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+  #zen .zo button { height:42px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#e3e8f0; font-size:12px; font-weight:600; }
+  #zen .zo button[aria-pressed="true"] { border:2px solid #8fd3ff; }
+  @keyframes nefes { 0%,100% { transform:scale(.78); opacity:.35; } 50% { transform:scale(1); opacity:.75; } }
+  @keyframes yazi { 0%,45% { opacity:1; } 50%,95% { opacity:0; } 100% { opacity:1; } }
+  @keyframes yazi2 { 0%,45% { opacity:0; } 50%,95% { opacity:1; } 100% { opacity:0; } }
+  #zenBtn { width:100%; margin-top:14px; height:44px; border-radius:12px; border:1px solid #d0d4da; background:#f4f5f7; color:#14161a; font:600 14px Inter,sans-serif; }
+
   /* ---------- Görünüm seçici ---------- */
   #veil { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; z-index:10; }
   #sheet { position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto; background:#fff; color:#14161a;
@@ -180,7 +204,9 @@
   <h2>Görünüm seç</h2>
   <p>Seçimin bu telefonda hatırlanır. Veriler hepsinde aynı.</p>
   <div id="opts"></div>
+  <button type="button" id="zenBtn">Zen modu: tek rakam, sakin ekran</button>
 </div>
+<div id="zen" aria-label="Zen modu"></div>
 <script>
 const THEMES = [
   { id: "mevcut",   name: "Klasik",   bg: "#0b0d10", a: "#3ecf6e", b: "#cfd5dd", meta: "#0b0d10" },
@@ -314,7 +340,8 @@ const LAYOUT = {
 };
 
 function paint() {
-  document.body.className = "t-" + theme + (document.body.classList.contains("open") ? " open" : "");
+  const keep = ["open", "zen"].filter(c => document.body.classList.contains(c));
+  document.body.className = ["t-" + theme, ...keep].join(" ");
   const t = THEMES.find(x => x.id === theme) || { meta: "#000000" };
   document.querySelector('meta[name="theme-color"]').setAttribute("content", t.meta);
   document.getElementById("app").innerHTML = last ? LAYOUT[theme](last)
@@ -324,6 +351,7 @@ function paint() {
   const cb = document.getElementById("cardBtn"); if (cb) cb.onclick = shareCard;
   const back = document.getElementById("teleBack"); if (back) back.onclick = () => setTheme(prevTheme());
   paintMasa();
+  if (document.body.classList.contains("zen")) paintZen();
   document.getElementById("opts").innerHTML = THEMES.map(x =>
     `<button type="button" class="opt" data-id="${x.id}" aria-pressed="${x.id === theme}"><span class="sw" style="background:${x.bg}"><i style="background:${x.a}"></i><i style="background:${x.b};width:70%"></i><i style="background:${x.a};width:85%"></i></span>${x.name}</button>`).join("");
 }
@@ -439,6 +467,40 @@ async function shareCard() {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 window.__makeCard = makeCard;
+// ---------- Zen modu ----------
+const ZEN = {
+  usdtry: { short: "Dolar", name: "Dolar / TL", dec: 2, up: "Kur oynar, sen oynama.", down: "Dolar dinleniyor. Sen de dinlen." },
+  gram: { short: "Gram", name: "Gram altın", dec: 0, up: "Altın yükselir, altın düşer. Sen buradasın.", down: "Altın soluklanıyor. Sen de." },
+  bist100: { short: "BIST", name: "BIST 100", dec: 0, up: "Borsa keyifli. Sen de keyfine bak.", down: "Borsa bugün yorgun. Sen değilsin." },
+  tr2y: { short: "TR 2Y", name: "TR 2Y tahvil", dec: 2, up: "Faiz de geçer, bu an da.", down: "Faiz de geçer, bu an da." },
+};
+let zenKey = "gram", wake = null;
+try { const z = localStorage.getItem("piyasa-zen"); if (ZEN[z]) zenKey = z; } catch (_) {}
+function paintZen() {
+  const el = document.getElementById("zen");
+  const it = last && last.items.find(i => i.key === zenKey);
+  const z = ZEN[zenKey];
+  const f = it ? fmt({ ...it, dec: it.type === "bp" ? it.dec : z.dec }) : { value: "…", chg: "", cls: "flat" };
+  const up = f.cls !== "down";
+  el.style.background = up ? "#0f1a2b" : "#1d1424";
+  const glow = up ? "#2c6e8f" : "#7a3b5c";
+  el.innerHTML = `<div class="zh"><span>PİYASALAR · ZEN</span><button class="zx" id="zenX" type="button">Çık</button></div>` +
+    `<div class="orb"><i style="background:${glow}"></i><i style="background:${glow}"></i><div class="zc"><span class="zn">${z.name}</span><span class="zv num">${f.value}</span><span style="font-size:15px;color:${up ? "#8ff0b4" : "#ffb0c0"}">${f.chg}</span></div></div>` +
+    `<div class="breath"><span>nefes al…</span><span>…ve ver</span></div><p class="zq">${up ? z.up : z.down}</p>` +
+    `<div class="zo">${Object.keys(ZEN).map(k => `<button type="button" data-z="${k}" aria-pressed="${k === zenKey}">${ZEN[k].short}</button>`).join("")}</div>`;
+  document.getElementById("zenX").onclick = closeZen;
+  el.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { zenKey = b.dataset.z; try { localStorage.setItem("piyasa-zen", zenKey); } catch (_) {} paintZen(); });
+}
+async function openZen() {
+  document.body.classList.remove("open"); document.body.classList.add("zen"); paintZen();
+  try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (_) {}
+}
+function closeZen() { document.body.classList.remove("zen"); try { wake && wake.release(); } catch (_) {} wake = null; }
+document.getElementById("zenBtn").onclick = openZen;
+document.addEventListener("visibilitychange", async () => {
+  if (!document.hidden && document.body.classList.contains("zen")) { try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (_) {} }
+});
+
 document.getElementById("veil").onclick = () => document.body.classList.remove("open");
 
 async function load() {
