@@ -377,6 +377,7 @@ function paint() {
 function setTheme(id) {
   if (theme !== "tele" && theme !== "tabela") { try { localStorage.setItem("piyasa-onceki", theme); } catch (_) {} }
   theme = id;
+  track((id === "tele" || id === "tabela" ? "gizli:" : "tema:") + id);
   try { localStorage.setItem("piyasa-tema", theme); } catch (_) {}
   document.body.classList.remove("open");
   paint();
@@ -473,6 +474,7 @@ async function makeCard(d) {
 }
 async function shareCard() {
   if (!last) return;
+  track("kart");
   const blob = await makeCard(last);
   const file = new File([blob], "piyasalar-kart.png", { type: "image/png" });
   try {
@@ -510,6 +512,7 @@ function paintZen() {
   el.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { zenKey = b.dataset.z; try { localStorage.setItem("piyasa-zen", zenKey); } catch (_) {} paintZen(); });
 }
 async function openZen() {
+  track("zen");
   document.body.classList.remove("open"); document.body.classList.add("zen"); paintZen();
   try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (_) {}
 }
@@ -543,11 +546,31 @@ function paintHarita() {
   el.querySelectorAll(".ht").forEach(b => b.onclick = () => { hmSel = b.dataset.t; paintHarita(); });
 }
 async function openHarita() {
+  track("harita");
   document.body.classList.remove("open"); document.body.classList.add("harita"); paintHarita();
   try { const r = await fetch("/api/bist30", { cache: "no-store" }); hm = r.ok ? await r.json() : { items: [] }; } catch (_) { hm = { items: [] }; }
   paintHarita();
 }
 document.getElementById("hmBtn").onclick = openHarita;
+// ---------- İsimsiz kullanım sayacı (günde bir kez / olay / cihaz) ----------
+function track(e) {
+  try {
+    const day = new Date().toISOString().slice(0, 10), k = "piyasa-say:" + e;
+    if (localStorage.getItem(k) === day) return;
+    localStorage.setItem(k, day);
+  } catch (_) {}
+  try {
+    const body = JSON.stringify({ e });
+    if (navigator.sendBeacon) navigator.sendBeacon("/api/sayac", new Blob([body], { type: "application/json" }));
+    else fetch("/api/sayac", { method: "POST", body, headers: { "Content-Type": "application/json" }, keepalive: true });
+  } catch (_) {}
+}
+track("aktif:" + theme);
+const mqMasa = window.matchMedia("(orientation: landscape) and (max-height: 520px)");
+const onMasa = () => { if (mqMasa.matches) track("masa"); };
+try { mqMasa.addEventListener("change", onMasa); } catch (_) {}
+onMasa();
+
 
 document.addEventListener("visibilitychange", async () => {
   if (!document.hidden && document.body.classList.contains("zen")) { try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (_) {} }
