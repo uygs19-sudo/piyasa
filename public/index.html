@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=IBM+Plex+Mono:wght@400;500;700&family=Newsreader:opsz,wght@6..72,600&family=Space+Grotesk:wght@500;600;700&family=VT323&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=IBM+Plex+Mono:wght@400;500;700&family=Newsreader:opsz,wght@6..72,600&family=Space+Grotesk:wght@500;600;700&family=VT323&family=Share+Tech+Mono&family=Oswald:wght@600;700&display=swap">
 <style>
   * { box-sizing:border-box; }
   html,body { margin:0; }
@@ -117,6 +117,26 @@
   .t-tele .back { width:100%; margin-top:10px; height:44px; background:#000; color:#fff; border:2px solid #fff; font:22px VT323,monospace; }
   .t-tele .pill { background:#000; color:#fff; border:1px solid #fff; border-radius:0; font:20px VT323,monospace; height:30px; }
 
+  /* ---------- Döviz bürosu tabelası (gizli 2) ---------- */
+  .t-tabela { background:#1b1b1d; color:#f2f2f2; font:16px/1.2 Oswald,sans-serif; }
+  .t-tabela main { padding-left:12px; padding-right:12px; }
+  .t-tabela .top { background:#c9a227; border-radius:6px; padding:8px 12px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.25); }
+  .t-tabela .top h1 { font:700 26px Oswald,sans-serif; color:#1b1b1d; letter-spacing:.06em; }
+  .t-tabela .pill { background:#1b1b1d; color:#c9a227; border:none; border-radius:4px; font:600 13px Oswald,sans-serif; height:30px; }
+  .t-tabela .board { background:#050505; border:6px solid #3a3a3e; border-radius:10px; padding:4px 0; box-shadow:inset 0 0 18px #000; }
+  .t-tabela .row { display:grid; grid-template-columns:minmax(84px,auto) minmax(0,1fr) 78px; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid #2a2a2a; }
+  .t-tabela .row:last-child { border-bottom:none; }
+  .t-tabela .k { font-size:17px; font-weight:600; letter-spacing:.04em; white-space:nowrap; }
+  .t-tabela .hd { font-size:13px; color:#c9a227; letter-spacing:.1em; text-align:right; }
+  .t-tabela .led { font-family:"Share Tech Mono",monospace; color:#ff2a1a; text-shadow:0 0 6px rgba(255,42,26,.85),0 0 14px rgba(255,42,26,.45); letter-spacing:.06em; text-align:right; white-space:nowrap; }
+  .t-tabela .val { font-size:clamp(22px, 7.6vw, 32px); }
+  .t-tabela .chg { font-size:15px; }
+  .t-tabela .up { color:#36ff6a; text-shadow:0 0 6px rgba(54,255,106,.8); }
+  .t-tabela .strip { background:#050505; border-radius:8px; height:36px; overflow:hidden; display:flex; align-items:center; margin-top:12px; }
+  .t-tabela .strip div { display:flex; gap:40px; white-space:nowrap; width:max-content; animation:kay 22s linear infinite; font-size:16px; }
+  .t-tabela .back { width:100%; margin-top:12px; height:44px; border-radius:6px; background:#c9a227; color:#1b1b1d; border:none; font:700 16px Oswald,sans-serif; letter-spacing:.06em; }
+  .t-tabela .err { color:#ff2a1a; }
+
   /* ---------- Masa modu (yatay) ---------- */
   #masa { display:none; position:fixed; inset:0; background:#0b0d10; color:#e9ecf1; font-family:Inter,sans-serif;
     padding:max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
@@ -140,7 +160,7 @@
   #sheet { position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto; background:#fff; color:#14161a;
     border-radius:22px 22px 0 0; padding:14px 16px calc(env(safe-area-inset-bottom) + 20px); font:14px/1.3 Inter,sans-serif;
     transform:translateY(110%); transition:transform .25s; z-index:11; }
-  body.open #veil { display:block; } body.open #sheet { transform:none; }
+  #sheet { visibility:hidden; } body.open #veil { display:block; } body.open #sheet { transform:none; visibility:visible; }
   #sheet .grab { width:40px; height:4px; border-radius:2px; background:#d0d4da; margin:0 auto 12px; }
   #sheet h2 { margin:0 0 4px; font-size:17px; }
   #sheet p { margin:0 0 12px; font-size:13px; color:#555b64; }
@@ -180,7 +200,7 @@ const TERM = { usdtry: "USDTRY", eurtry: "EURTRY", eurusd: "EURUSD", gram: "GRAM
   bist100: "BIST 100", bist30: "BIST 30", btc: "BTCUSD", eth: "ETHUSD", tr2y: "TR 2Y", sofr: "SOFR", us2y: "ABD 2Y", us5y: "ABD 5Y", us10y: "ABD 10Y" };
 
 let theme = "mevcut", last = null, failed = false;
-try { const s = localStorage.getItem("piyasa-tema"); if (s === "tele" || THEMES.some(t => t.id === s)) theme = s; } catch (_) {}
+try { const s = localStorage.getItem("piyasa-tema"); if (s === "tele" || s === "tabela" || THEMES.some(t => t.id === s)) theme = s; } catch (_) {}
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const nf = (v, d, loc = "tr-TR", grp = true) => v == null ? "—" :
@@ -266,6 +286,18 @@ const LAYOUT = {
       `<div class="tools" style="margin-top:10px;justify-content:center"><button class="pill" id="cardBtn" type="button">KART</button><button class="pill" id="refBtn" type="button">${timeStr(d)} ↻</button></div>` +
       `<button class="back" id="teleBack" type="button">◄ NORMAL EKRANA DÖN</button>`;
   },
+  tabela(d) {
+    const K = { usdtry: "USD", eurtry: "EURO", eurusd: "EUR/USD", gram: "GR ALTIN", ons: "ONS", brent: "BRENT", bist100: "BIST 100", bist30: "BIST 30",
+      btc: "BTC", eth: "ETH", tr2y: "TR 2Y", sofr: "SOFR", us2y: "ABD 2Y", us5y: "ABD 5Y", us10y: "ABD 10Y" };
+    const rows = groups(d).flatMap(g => g.items).map(i => { const f = fmt(i, true);
+      return `<div class="row"><span class="k">${esc(K[i.key] || i.label.toUpperCase())}</span><span class="led val num">${f.value}</span><span class="led chg num ${f.cls === "up" ? "up" : ""}">${f.chg}</span></div>`; }).join("");
+    const dt = new Date(d.updated);
+    const msg = `★ GÜNÜN KURLARI ★ ${dt.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" })} ${timeStr(d)} ★ KREDİ KARTI GEÇMEZ ★ ALTINDA İŞÇİLİK ALINMAZ ★`;
+    return `<div class="top"><h1>PİYASALAR</h1>${tools(d).replace('<button class="pill" id="themeBtn" type="button">Görünüm</button>', "")}</div>${errBox()}` +
+      `<div class="board" style="margin-top:12px"><div class="row" style="padding-top:5px;padding-bottom:5px"><span></span><span class="hd">KUR</span><span class="hd">DEĞ.</span></div>${rows}</div>` +
+      `<div class="strip"><div class="led"><span>${msg}</span><span>${msg}</span></div></div>` +
+      `<button class="back" id="teleBack" type="button">◄ NORMAL EKRANA DÖN</button>`;
+  },
   vitrin(d) {
     const by = Object.fromEntries(d.items.map(i => [i.key, i]));
     const HERO = [["usdtry", "Dolar / TL", "#1d2a5c"], ["gram", "Gram Altın", "#4a3510"], ["tr2y", "TR 2Y Tahvil", "#3a1838"]];
@@ -297,7 +329,7 @@ function paint() {
 }
 
 function setTheme(id) {
-  if (theme !== "tele") { try { localStorage.setItem("piyasa-onceki", theme); } catch (_) {} }
+  if (theme !== "tele" && theme !== "tabela") { try { localStorage.setItem("piyasa-onceki", theme); } catch (_) {} }
   theme = id;
   try { localStorage.setItem("piyasa-tema", theme); } catch (_) {}
   document.body.classList.remove("open");
@@ -312,9 +344,9 @@ document.getElementById("opts").addEventListener("click", e => {
 // Gizli: başlığa 3 saniye içinde 5 dokunuş -> teletekst
 let taps = [];
 document.getElementById("app").addEventListener("click", e => {
-  if (!e.target.closest("h1") || theme === "tele") return;
+  if (!e.target.closest("h1") || theme === "tabela") return;
   const now = Date.now(); taps = taps.filter(t => now - t < 3000).concat(now);
-  if (taps.length >= 5) { taps = []; setTheme("tele"); }
+  if (taps.length >= 5) { taps = []; setTheme(theme === "tele" ? "tabela" : "tele"); }
 });
 
 // ---------- Piyasa havası ----------
