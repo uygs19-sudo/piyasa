@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=IBM+Plex+Mono:wght@400;500;700&family=Newsreader:opsz,wght@6..72,600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=IBM+Plex+Mono:wght@400;500;700&family=Newsreader:opsz,wght@6..72,600&family=Space+Grotesk:wght@500;600;700&family=VT323&display=swap">
 <style>
   * { box-sizing:border-box; }
   html,body { margin:0; }
@@ -103,6 +103,38 @@
   .t-vitrin .row .chg { font-size:12px; text-align:right; }
   .t-vitrin .up { color:#5ee08f; } .t-vitrin .down, .t-vitrin .err { color:#ff8a8f; } .t-vitrin .flat { color:#8b93a7; }
 
+  /* ---------- Teletekst (gizli) ---------- */
+  .t-tele { background:#000; color:#fff; font:22px/28px VT323,monospace; }
+  .t-tele main { padding-left:10px; padding-right:10px; }
+  .t-tele .ttop { display:flex; justify-content:space-between; font-size:22px; }
+  .t-tele h1 { margin:4px 0 0; background:#0000ff; color:#ffff00; font:400 40px/44px VT323,monospace; padding:2px 8px; letter-spacing:2px; }
+  .t-tele .mag { background:#ff00ff; height:6px; margin-bottom:4px; }
+  .t-tele .sec { color:#00ffff; margin-top:6px; white-space:nowrap; overflow:hidden; }
+  .t-tele .row { display:grid; grid-template-columns:minmax(0,1fr) auto 70px; gap:8px; } .t-tele .row > span:first-child { white-space:nowrap; overflow:hidden; }
+  .t-tele .val { color:#ffff00; text-align:right; } .t-tele .chg { text-align:right; }
+  .t-tele .up { color:#00ff00; } .t-tele .down, .t-tele .err { color:#ff3030; } .t-tele .flat { color:#aaa; }
+  .t-tele .keys { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; font-size:18px; line-height:24px; text-align:center; margin-top:12px; color:#000; } .t-tele .keys span { white-space:nowrap; overflow:hidden; }
+  .t-tele .back { width:100%; margin-top:10px; height:44px; background:#000; color:#fff; border:2px solid #fff; font:22px VT323,monospace; }
+  .t-tele .pill { background:#000; color:#fff; border:1px solid #fff; border-radius:0; font:20px VT323,monospace; height:30px; }
+
+  /* ---------- Masa modu (yatay) ---------- */
+  #masa { display:none; position:fixed; inset:0; background:#0b0d10; color:#e9ecf1; font-family:Inter,sans-serif;
+    padding:max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    flex-direction:column; gap:10px; overflow:hidden; z-index:5; }
+  @media (orientation: landscape) and (max-height: 520px) { #masa { display:flex; } #app { display:none; } }
+  #masa .mh { display:flex; justify-content:space-between; align-items:center; font-size:15px; }
+  #masa .mh b { letter-spacing:.08em; color:#9aa2ad; font-weight:600; }
+  #masa .mg { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; flex:1; }
+  #masa .mt { background:#15181d; border-radius:18px; padding:12px 16px; display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; }
+  #masa .ml { font-size:14px; color:#9aa2ad; font-weight:600; }
+  #masa .mv { font-family:"JetBrains Mono",monospace; font-size:clamp(20px, 4.2vw, 44px); font-weight:600; color:#fff; white-space:nowrap; letter-spacing:-.02em; }
+  #masa .mc { font-family:"JetBrains Mono",monospace; font-size:16px; }
+  #masa .up { color:#3ecf6e; } #masa .down { color:#ff6b6f; } #masa .flat { color:#9aa2ad; }
+  #masa .band { background:#ffa028; border-radius:12px; height:40px; overflow:hidden; display:flex; align-items:center; }
+  #masa .band div { display:flex; gap:36px; white-space:nowrap; width:max-content; animation:kay 40s linear infinite;
+    font-family:"JetBrains Mono",monospace; font-size:17px; font-weight:600; color:#000; }
+  @keyframes kay { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+
   /* ---------- Görünüm seçici ---------- */
   #veil { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; z-index:10; }
   #sheet { position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto; background:#fff; color:#14161a;
@@ -121,6 +153,7 @@
 </head>
 <body class="t-mevcut">
 <main id="app"><div style="padding:20px;opacity:.6">Yükleniyor…</div></main>
+<div id="masa" aria-label="Masa modu"></div>
 <div id="veil"></div>
 <div id="sheet" role="dialog" aria-label="Görünüm seç">
   <div class="grab"></div>
@@ -140,14 +173,14 @@ const GROUPS = [
   ["DÖVİZ", "Döviz", ["usdtry", "eurtry", "eurusd"]],
   ["EMTİA", "Emtia", ["gram", "ons", "brent"]],
   ["BORSA İSTANBUL", "Borsa İstanbul", ["bist100", "bist30"]],
-  ["KRİPTO", "Kripto", ["btc", "eth", "xrp"]],
+  ["KRİPTO", "Kripto", ["btc", "eth"]],
   ["FAİZLER", "Faizler", ["tr2y", "sofr", "us2y", "us5y", "us10y"]],
 ];
 const TERM = { usdtry: "USDTRY", eurtry: "EURTRY", eurusd: "EURUSD", gram: "GRAM ALTIN", ons: "ONS ALTIN", brent: "BRENT",
-  bist100: "BIST 100", bist30: "BIST 30", btc: "BTCUSD", eth: "ETHUSD", xrp: "XRPUSD", tr2y: "TR 2Y", sofr: "SOFR", us2y: "ABD 2Y", us5y: "ABD 5Y", us10y: "ABD 10Y" };
+  bist100: "BIST 100", bist30: "BIST 30", btc: "BTCUSD", eth: "ETHUSD", tr2y: "TR 2Y", sofr: "SOFR", us2y: "ABD 2Y", us5y: "ABD 5Y", us10y: "ABD 10Y" };
 
 let theme = "mevcut", last = null, failed = false;
-try { const s = localStorage.getItem("piyasa-tema"); if (THEMES.some(t => t.id === s)) theme = s; } catch (_) {}
+try { const s = localStorage.getItem("piyasa-tema"); if (s === "tele" || THEMES.some(t => t.id === s)) theme = s; } catch (_) {}
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const nf = (v, d, loc = "tr-TR", grp = true) => v == null ? "—" :
@@ -181,6 +214,7 @@ function groups(data) {
 
 const timeStr = d => d ? new Date(d.updated).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "…";
 const tools = (d) => `<div class="tools"><button class="pill" id="themeBtn" type="button">Görünüm</button>` +
+  `<button class="pill" id="cardBtn" type="button">Kart</button>` +
   `<button class="pill" id="refBtn" type="button" aria-label="Yenile">${timeStr(d)} ↻</button></div>`;
 const errBox = () => failed ? `<div class="err">Veri alınamadı. Tekrar denenecek.</div>` : "";
 const row = (it, extra = "") => { const f = fmt(it); return `<div class="row">${extra}<span class="lbl">${esc(it.label)}</span><span class="val num">${f.value}</span><span class="chg num ${f.cls}">${f.chg}</span></div>`; };
@@ -218,6 +252,20 @@ const LAYOUT = {
       `<div class="colh"><span></span><span>KALEM</span><span style="text-align:right">SON</span><span style="text-align:right">DEĞ</span></div>` +
       `${errBox()}${h}<div class="foot"><span>KAYNAK: TRADINGVIEW · DOVIZ.COM · NY FED</span><span>CANLI ●</span></div>`;
   },
+  tele(d) {
+    const by = Object.fromEntries(d.items.map(i => [i.key, i]));
+    let h = "";
+    for (const g of groups(d)) {
+      h += `<div class="sec">${g.up} ${".".repeat(30)}</div>`;
+      for (const i of g.items) { const f = fmt(i); h += `<div class="row"><span>${esc((TERM[i.key] || i.label).toUpperCase())}</span><span class="val num">${f.value}</span><span class="chg num ${f.cls}">${f.chg}</span></div>`; }
+    }
+    const dt = new Date(d.updated);
+    return `<div class="ttop"><span>P100</span><span style="color:#ffff00">PİYASA-TEKST</span><span>${dt.toLocaleDateString("tr-TR",{day:"2-digit",month:"2-digit"})} ${timeStr(d)}</span></div>` +
+      `<h1>PİYASALAR</h1><div class="mag"></div>${errBox()}${h}` +
+      `<div class="keys"><span style="background:#ff0000">DÖVİZ</span><span style="background:#00ff00">ALTIN</span><span style="background:#ffff00">BORSA</span><span style="background:#00ffff">FAİZ</span></div>` +
+      `<div class="tools" style="margin-top:10px;justify-content:center"><button class="pill" id="cardBtn" type="button">KART</button><button class="pill" id="refBtn" type="button">${timeStr(d)} ↻</button></div>` +
+      `<button class="back" id="teleBack" type="button">◄ NORMAL EKRANA DÖN</button>`;
+  },
   vitrin(d) {
     const by = Object.fromEntries(d.items.map(i => [i.key, i]));
     const HERO = [["usdtry", "Dolar / TL", "#1d2a5c"], ["gram", "Gram Altın", "#4a3510"], ["tr2y", "TR 2Y Tahvil", "#3a1838"]];
@@ -235,23 +283,130 @@ const LAYOUT = {
 
 function paint() {
   document.body.className = "t-" + theme + (document.body.classList.contains("open") ? " open" : "");
-  const t = THEMES.find(x => x.id === theme);
+  const t = THEMES.find(x => x.id === theme) || { meta: "#000000" };
   document.querySelector('meta[name="theme-color"]').setAttribute("content", t.meta);
   document.getElementById("app").innerHTML = last ? LAYOUT[theme](last)
     : `<div class="top"><h1>Piyasalar</h1>${tools(null)}</div>${errBox()}<div style="padding:12px 0;opacity:.6">Yükleniyor…</div>`;
   document.getElementById("refBtn").onclick = load;
-  document.getElementById("themeBtn").onclick = () => document.body.classList.add("open");
+  const tb = document.getElementById("themeBtn"); if (tb) tb.onclick = () => document.body.classList.add("open");
+  const cb = document.getElementById("cardBtn"); if (cb) cb.onclick = shareCard;
+  const back = document.getElementById("teleBack"); if (back) back.onclick = () => setTheme(prevTheme());
+  paintMasa();
   document.getElementById("opts").innerHTML = THEMES.map(x =>
     `<button type="button" class="opt" data-id="${x.id}" aria-pressed="${x.id === theme}"><span class="sw" style="background:${x.bg}"><i style="background:${x.a}"></i><i style="background:${x.b};width:70%"></i><i style="background:${x.a};width:85%"></i></span>${x.name}</button>`).join("");
 }
 
-document.getElementById("opts").addEventListener("click", e => {
-  const b = e.target.closest(".opt"); if (!b) return;
-  theme = b.dataset.id;
+function setTheme(id) {
+  if (theme !== "tele") { try { localStorage.setItem("piyasa-onceki", theme); } catch (_) {} }
+  theme = id;
   try { localStorage.setItem("piyasa-tema", theme); } catch (_) {}
   document.body.classList.remove("open");
   paint();
+  window.scrollTo(0, 0);
+}
+function prevTheme() { try { const p = localStorage.getItem("piyasa-onceki"); if (THEMES.some(t => t.id === p)) return p; } catch (_) {} return "mevcut"; }
+document.getElementById("opts").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b) return;
+  setTheme(b.dataset.id);
 });
+// Gizli: başlığa 3 saniye içinde 5 dokunuş -> teletekst
+let taps = [];
+document.getElementById("app").addEventListener("click", e => {
+  if (!e.target.closest("h1") || theme === "tele") return;
+  const now = Date.now(); taps = taps.filter(t => now - t < 3000).concat(now);
+  if (taps.length >= 5) { taps = []; setTheme("tele"); }
+});
+
+// ---------- Piyasa havası ----------
+function mood(d) {
+  const by = Object.fromEntries(d.items.map(i => [i.key, i.change]));
+  const g = by.gram, b = by.bist100, u = by.usdtry;
+  const parts = [];
+  if (g != null) parts.push([Math.abs(g), g >= 1 ? "Altın parlıyor ✨" : g <= -1 ? "Altın soluklandı" : "altın yatay"]);
+  if (b != null) parts.push([Math.abs(b), b >= 1 ? "Borsa coştu 🐂" : b <= -1 ? "Borsa kırmızı 🐻" : "borsa yatay"]);
+  if (u != null) parts.push([Math.abs(u) * 3, Math.abs(u) >= 0.5 ? (u > 0 ? "Dolar hareketli" : "Dolar geriliyor") : "dolar sakin"]);
+  parts.sort((a, c) => c[0] - a[0]);
+  const strong = parts.length && parts[0][0] >= 1;
+  const head = strong ? parts[0][1] : "Sakin bir gün";
+  const rest = (strong ? parts.slice(1) : parts).map(p => p[1]);
+  const sub = rest.length ? rest.join(", ") : "";
+  return { head, sub: sub.charAt(0).toUpperCase() + sub.slice(1) };
+}
+
+// ---------- Masa modu ----------
+function paintMasa() {
+  const m = document.getElementById("masa");
+  if (!last) { m.innerHTML = ""; return; }
+  const by = Object.fromEntries(last.items.map(i => [i.key, i]));
+  const big = [["usdtry", "Dolar / TL"], ["gram", "Gram Altın"], ["bist100", "BIST 100"], ["tr2y", "TR 2Y"]].filter(([k]) => by[k]);
+  const DEC = { usdtry: 2, gram: 0, bist100: 0, tr2y: 2 };
+  const tiles = big.map(([k, n]) => { const f = fmt({ ...by[k], dec: DEC[k] }); return `<div class="mt"><span class="ml">${n}</span><span class="mv num">${f.value}</span><span class="mc num ${f.cls}">${f.chg}</span></div>`; }).join("");
+  const bigKeys = new Set(big.map(x => x[0]));
+  const items = last.items.filter(i => !bigKeys.has(i.key)).map(i => { const f = fmt(i); return `<span>${esc((TERM[i.key] || i.label).toUpperCase())} ${f.value} ${f.chg}</span>`; });
+  if (by.gram && by.usdtry && by.gram.value && by.usdtry.value) items.push(`<span>1 GRAM ALTIN = ${nf(by.gram.value / by.usdtry.value, 1)} $</span>`);
+  const md = mood(last);
+  m.innerHTML = `<div class="mh"><b>PİYASALAR</b><span>${esc(md.head)}${md.sub ? " · " + esc(md.sub) : ""} · ${timeStr(last)}</span></div>` +
+    `<div class="mg">${tiles}</div><div class="band"><div>${items.join("")}${items.join("")}</div></div>`;
+}
+
+// ---------- Bugünün kartı ----------
+async function makeCard(d) {
+  const W = 1080, H = 1920, S = 3;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  try { await document.fonts.ready; } catch (_) {}
+  const SG = '"Space Grotesk", sans-serif', IN = 'Inter, sans-serif';
+  x.fillStyle = "#101322"; x.fillRect(0, 0, W, H);
+  x.globalAlpha = .16; x.fillStyle = "#e9b949"; x.beginPath(); x.arc(W - 40 * S, 40 * S, 110 * S, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
+  const L = 26 * S; let y = 30 * S;
+  const dt = new Date(d.updated);
+  x.textBaseline = "top";
+  x.fillStyle = "#e9b949"; x.font = `600 ${12 * S}px ${IN}`; x.fillText("BUGÜNÜN KARTI", L, y); y += 22 * S;
+  x.fillStyle = "#fff"; x.font = `700 ${40 * S}px ${SG}`; x.fillText(dt.toLocaleDateString("tr-TR", { day: "numeric", month: "long" }), L, y); y += 46 * S;
+  x.fillStyle = "#9aa3b5"; x.font = `500 ${14 * S}px ${IN}`;
+  const wd = dt.toLocaleDateString("tr-TR", { weekday: "long" });
+  x.fillText(wd.charAt(0).toUpperCase() + wd.slice(1) + " · " + timeStr(d), L, y); y += 34 * S;
+  const md = mood(d);
+  x.fillStyle = "#1c2136"; x.beginPath(); x.roundRect(L, y, W - 2 * L, (md.sub ? 72 : 48) * S, 14 * S); x.fill();
+  x.fillStyle = "#fff"; x.font = `600 ${20 * S}px ${SG}`; x.fillText(md.head, L + 14 * S, y + 12 * S);
+  if (md.sub) { x.fillStyle = "#9aa3b5"; x.font = `500 ${15 * S}px ${SG}`; x.fillText(md.sub, L + 14 * S, y + 42 * S); }
+  y += (md.sub ? 72 : 48) * S + 12 * S;
+  const by = Object.fromEntries(d.items.map(i => [i.key, i]));
+  const rows = [["usdtry", "Dolar / TL", 2], ["eurtry", "Euro / TL", 2], ["gram", "Gram Altın", 0], ["bist100", "BIST 100", 0], ["tr2y", "TR 2Y Tahvil", 2]];
+  for (const [k, name, dec] of rows) {
+    const it = by[k]; if (!it) continue;
+    x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(L, y, W - 2 * L, 1 * S);
+    const f = fmt({ ...it, dec: it.type === "bp" ? it.dec : dec });
+    const val = it.key === "tr2y" ? "%" + nf(it.value, 2) : f.value;
+    x.fillStyle = "#c9cfdb"; x.font = `500 ${16 * S}px ${IN}`; x.fillText(name, L, y + 22 * S);
+    x.font = `600 ${13 * S}px ${IN}`; const cw = x.measureText(f.chg).width;
+    x.fillStyle = f.cls === "up" ? "#5ee08f" : f.cls === "down" ? "#ff8a8f" : "#9aa3b5";
+    x.fillText(f.chg, W - L - cw, y + 25 * S);
+    x.fillStyle = "#fff"; x.font = `700 ${28 * S}px ${SG}`; const vw = x.measureText(val).width;
+    x.fillText(val, W - L - cw - 8 * S - vw, y + 14 * S);
+    y += 62 * S;
+  }
+  const fy = H - 30 * S - 30 * S;
+  x.fillStyle = "#e9b949"; x.fillRect(L, fy, W - 2 * L, 2 * S);
+  x.fillStyle = "#fff"; x.font = `700 ${18 * S}px ${SG}`; x.fillText("Piyasalar", L, fy + 12 * S);
+  x.fillStyle = "#c9cfdb"; x.font = `500 ${12 * S}px ${IN}`; const url = location.host || "mangalbasi-piyasa.netlify.app";
+  x.fillText(url, W - L - x.measureText(url).width, fy + 16 * S);
+  return new Promise(r => c.toBlob(r, "image/png"));
+}
+async function shareCard() {
+  if (!last) return;
+  const blob = await makeCard(last);
+  const file = new File([blob], "piyasalar-kart.png", { type: "image/png" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text: "Piyasalar · " + location.origin });
+      return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "piyasalar-kart.png"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+window.__makeCard = makeCard;
 document.getElementById("veil").onclick = () => document.body.classList.remove("open");
 
 async function load() {

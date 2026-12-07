@@ -116,7 +116,6 @@ const TV = {
   bist30: ["BIST:XU030"],
   btc: ["BITSTAMP:BTCUSD", "COINBASE:BTCUSD", "BINANCE:BTCUSDT"],
   eth: ["BITSTAMP:ETHUSD", "COINBASE:ETHUSD", "BINANCE:ETHUSDT"],
-  xrp: ["BITSTAMP:XRPUSD", "COINBASE:XRPUSD", "BINANCE:XRPUSDT"],
 };
 
 export default async () => {
@@ -130,7 +129,6 @@ export default async () => {
     bist30: "XU030.IS",
     btc: "BTC-USD",
     eth: "ETH-USD",
-    xrp: "XRP-USD",
     us2y_y: "2YY=F",
     us5y_y: "^FVX",
     us10y_y: "^TNX",
@@ -175,7 +173,6 @@ export default async () => {
     { key: "bist30", label: "BIST 30", d: y.bist30, dec: 2, type: "pct" },
     { key: "btc", label: "Bitcoin", d: y.btc, dec: 0, type: "pct", prefix: "$" },
     { key: "eth", label: "Ethereum", d: y.eth, dec: 2, type: "pct", prefix: "$" },
-    { key: "xrp", label: "XRP", d: y.xrp, dec: 4, type: "pct", prefix: "$" },
     { key: "sofr", label: "SOFR", d: s, dec: 2, type: "bp", prefix: "%" },
     { key: "tr2y", label: "TR 2Y Tahvil", d: trb || t["TVC:TR02Y"], dec: 2, type: "bp", prefix: "%" },
     { key: "us2y", label: "ABD 2Y", d: t["TVC:US02Y"] || y.us2y_y, dec: 3, type: "bp", prefix: "%" },
